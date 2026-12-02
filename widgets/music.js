@@ -5,6 +5,9 @@ function createMusicWidget() {
   element.innerHTML = `
     <div class="music-now">
       <div class="music-track" aria-live="polite"></div>
+      <div class="music-equalizer" aria-hidden="true" hidden>
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
     </div>
     <div class="music-history">
       <h2 id="music-heading">最近再生した曲</h2>
@@ -14,6 +17,7 @@ function createMusicWidget() {
   `;
 
   const current = element.querySelector('.music-track');
+  const equalizer = element.querySelector('.music-equalizer');
   const recent = element.querySelector('.music-recent');
   const empty = element.querySelector('.music-empty');
   const storageKey = 'dashboard.music.recent';
@@ -82,6 +86,7 @@ function createMusicWidget() {
     current.replaceChildren(createTrack(playing ?? { title: messages[status] ?? '取得中' },
       playing ? 'Chrome · 再生中' : 'Chrome の音楽'));
     current.classList.toggle('is-playing', Boolean(playing));
+    equalizer.hidden = !playing;
 
     const tracks = history.filter(track => !sameTrack(track, playing)).slice(0, maxRecent);
     recent.replaceChildren(...tracks.map(track => {

@@ -25,19 +25,3 @@
 
 .tasks-source, .tasks-due { color: var(--accent); font-size: .83rem; }
 .tasks-due { max-width: min(14cqw, 9rem); }
-
-.tasks dialog {
-  width: min(390px, 85cqw);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 14px;
-  background: var(--panel);
-  color: inherit;
-}
-
-.tasks dialog::backdrop { background: rgb(0 0 0 / 55%); }
-.tasks dialog h3 { margin: 0 0 10px; font-size: 1rem; }
-.tasks dialog label { display: grid; gap: 5px; font-size: 1rem; }
-.tasks dialog input { max-width: 100%; }
-.tasks dialog footer { display: flex; gap: 8px; margin-top: 10px; }
-.tasks dialog form { margin-left: auto; }

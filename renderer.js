@@ -1,4 +1,3 @@
-const pin = document.querySelector('#pin');
 const frame = document.querySelector('.dashboard-frame');
 window.dashboard.onLayoutMode(({ maximized, width, height }) => {
   frame.style.setProperty('--reference-width', width + 'px');
@@ -20,22 +19,6 @@ function setVisibleWidgets(ids) {
   setGridWidgets(ids);
 }
 setVisibleWidgets(['clock', ...widgetRegistry.keys()]);
-
-async function updatePin(enabled) {
-  pin.disabled = true;
-  try {
-    const active = await window.dashboard.alwaysOnTop(enabled);
-    pin.setAttribute('aria-pressed', String(active));
-    pin.textContent = active ? '最前面 オン' : '最前面 オフ';
-  } catch (error) {
-    console.error(error);
-  } finally {
-    pin.disabled = false;
-  }
-}
-
-pin.addEventListener('click', () => updatePin(pin.getAttribute('aria-pressed') !== 'true'));
-updatePin();
 
 const viewTabs = [...document.querySelectorAll('.view-tabs [role="tab"]')];
 
@@ -59,3 +42,15 @@ for (const tab of viewTabs) {
     viewTabs[index].focus();
   });
 }
+
+const refresh = document.querySelector('#refresh-dashboard');
+const reloadTab = sessionStorage.getItem('dashboard.reloadTab');
+const restoredTab = viewTabs.find(tab => tab.id === reloadTab);
+sessionStorage.removeItem('dashboard.reloadTab');
+if (restoredTab) selectView(restoredTab);
+
+refresh.addEventListener('click', () => {
+  const selected = viewTabs.find(tab => tab.getAttribute('aria-selected') === 'true');
+  if (selected) sessionStorage.setItem('dashboard.reloadTab', selected.id);
+  window.location.reload();
+});

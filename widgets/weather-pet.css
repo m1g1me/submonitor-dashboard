@@ -1,0 +1,36 @@
+#widgets > .weather {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(76px, 29%);
+  align-items: start;
+  gap: 8px;
+}
+
+.weather-pet { min-width: 0; }
+
+.pet-window {
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  height: clamp(58px, 14cqmin, 95px);
+  padding: 0;
+  border: 1px solid #607468;
+  border-radius: 7px;
+  background: #263847;
+}
+
+.pet-pixels {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.pet-caption { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; margin-top: 3px; }
+.pet-mood { color: var(--muted); font-size: .73rem; }
+.pet-rename { padding: 1px 4px; font-size: .73rem; }
+.pet-dialog { width: min(280px, 82cqw); border: 1px solid var(--border); border-radius: 9px; background: var(--panel); color: inherit; }
+.pet-dialog::backdrop { background: rgb(0 0 0 / 50%); }
+.pet-dialog label { display: grid; gap: 7px; }
+.pet-dialog input { width: 100%; padding: 5px; font: inherit; }
+.pet-dialog footer { display: flex; justify-content: flex-end; gap: 6px; margin-top: 12px; }

@@ -7,7 +7,6 @@ contextBridge.exposeInMainWorld('dashboard', {
   cachedRecommendations: () => ipcRenderer.invoke('dashboard:recommendations-cached'),
   recommendations: () => ipcRenderer.invoke('dashboard:recommendations'),
   recommendationDetails: url => ipcRenderer.invoke('dashboard:recommendation-details', url),
-  alwaysOnTop: enabled => ipcRenderer.invoke('dashboard:always-on-top', enabled),
   upcomingCalendarEvents: () => ipcRenderer.invoke('dashboard:calendar-upcoming'),
   connectCalendar: () => ipcRenderer.invoke('dashboard:calendar-connect'),
   topNewsFeed: () => ipcRenderer.invoke('dashboard:top-news'),

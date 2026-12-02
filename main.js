@@ -35,7 +35,6 @@ async function openDashboard() {
     ...visibleBounds(state.bounds),
     minWidth: MIN_SIZE.width,
     minHeight: MIN_SIZE.height,
-    alwaysOnTop: state.alwaysOnTop === true,
     backgroundColor: '#111716',
     autoHideMenuBar: true,
     show: false,
@@ -91,10 +90,6 @@ async function openDashboard() {
     'dashboard:recommendation-details': url => recommendations.getDetails(url),
     'dashboard:calendar-upcoming': () => calendar.getUpcoming(),
     'dashboard:calendar-connect': () => calendar.connect(),
-    'dashboard:always-on-top': enabled => {
-      if (typeof enabled === 'boolean') win.setAlwaysOnTop(enabled);
-      return win.isAlwaysOnTop();
-    },
     'dashboard:top-news': () => getTopNewsFeed(),
     'dashboard:chrome-media': getChromeMedia,
     'dashboard:notion-todos': () => getNotionTodos()
@@ -121,8 +116,7 @@ async function openDashboard() {
     try {
       const bounds = visibleBounds(win.getNormalBounds());
       fs.writeFileSync(file + '.tmp', JSON.stringify({
-        bounds,
-        alwaysOnTop: win.isAlwaysOnTop()
+        bounds
       }, null, 2));
       fs.renameSync(file + '.tmp', file);
     } catch (error) {

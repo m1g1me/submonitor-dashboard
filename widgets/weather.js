@@ -3,26 +3,28 @@ function createWeatherWidget() {
   element.className = 'weather';
   element.setAttribute('aria-label', '天気');
   element.innerHTML = `
-      <div class="weather-location">
-        <select class="weather-city" aria-label="天気の表示地域"></select>
-        <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
-      </div>
-      <div class="weather-periods">
-        <div class="weather-period">
-          <span class="weather-label">現在</span>
-          <div class="weather-reading" role="status">
-            <span class="weather-icon" aria-hidden="true"></span>
-            <span class="weather-conditions">取得中</span>
-            <span class="weather-temperature"></span>
-          </div>
+      <div class="weather-info">
+        <div class="weather-location">
+          <select class="weather-city" aria-label="天気の表示地域"></select>
+          <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
         </div>
-        <div class="weather-period">
-          <span class="weather-label">明日</span>
-          <div class="weather-reading" role="status">
-            <span class="weather-tomorrow-icon" aria-hidden="true"></span>
-            <span class="weather-tomorrow-conditions">取得中</span>
-            <span class="weather-high"></span>
-            <span class="weather-low"></span>
+        <div class="weather-periods">
+          <div class="weather-period">
+            <span class="weather-label">現在</span>
+            <div class="weather-reading" role="status">
+              <span class="weather-icon" aria-hidden="true"></span>
+              <span class="weather-conditions">取得中</span>
+              <span class="weather-temperature"></span>
+            </div>
+          </div>
+          <div class="weather-period">
+            <span class="weather-label">明日</span>
+            <div class="weather-reading" role="status">
+              <span class="weather-tomorrow-icon" aria-hidden="true"></span>
+              <span class="weather-tomorrow-conditions">取得中</span>
+              <span class="weather-high"></span>
+              <span class="weather-low"></span>
+            </div>
           </div>
         </div>
       </div>
@@ -43,6 +45,8 @@ function createWeatherWidget() {
     ['那覇', 26.21, 127.68]
   ];
 
+  const pet = createWeatherPet();
+  element.append(pet.element);
   const citySelect = element.querySelector('.weather-city');
   const conditions = element.querySelector('.weather-conditions');
   const temperature = element.querySelector('.weather-temperature');
@@ -73,6 +77,7 @@ function createWeatherWidget() {
   }
 
   function showCurrent(data, unavailable = '取得できません') {
+    pet.update(data);
     const valid = Number.isFinite(data?.temperature_2m) && Number.isInteger(data?.weather_code);
     [icon.textContent, conditions.textContent] = valid ? describeWeather(data.weather_code) : ['', unavailable];
     temperature.textContent = valid ? Math.round(data.temperature_2m) + ' °C' : '';
@@ -99,7 +104,7 @@ function createWeatherWidget() {
     url.search = new URLSearchParams({
       latitude,
       longitude,
-      current: 'temperature_2m,weather_code',
+      current: 'temperature_2m,weather_code,is_day',
       daily: 'weather_code,temperature_2m_max,temperature_2m_min',
       timezone: 'Asia/Tokyo',
       forecast_days: '2'
@@ -133,6 +138,7 @@ function createWeatherWidget() {
   refreshWeather();
 
   function dispose() {
+    pet.dispose();
     citySelect.removeEventListener('change', changeCity);
     clearTimeout(refreshTimer);
     request?.abort();

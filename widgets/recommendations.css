@@ -5,7 +5,6 @@
   border-color: var(--accent);
   color: #13261c;
 }
-#pin { margin-left: 0; }
 
 #recommendations {
   flex: 1;
@@ -77,8 +76,16 @@
   background: linear-gradient(145deg, #2b4237, var(--panel) 72%);
 }
 
+.spotlight-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
 .recommend-spotlight h2 {
-  margin: 0 0 11px;
+  margin: 0;
   color: var(--accent);
   font-size: clamp(1rem, 2.85cqmin, 1.35rem);
 }
@@ -120,4 +127,15 @@
   font-size: .93rem;
 }
 .spotlight-credit, .spotlight-details { display: block; color: var(--muted); font-size: .77rem; }
-.spotlight-next { margin-top: 12px; font-size: .86rem; }
+.spotlight-next {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-color: var(--border);
+  color: var(--accent);
+  font: 600 21px/1 "Segoe UI Symbol", "Segoe UI", sans-serif;
+}
+
+.spotlight-next:hover { background: #365347; }
