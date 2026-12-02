@@ -1,0 +1,76 @@
+* { box-sizing: border-box; }
+
+:root {
+  color-scheme: dark;
+  font-family: "Segoe UI", "Yu Gothic UI", Meiryo, sans-serif;
+  background: #111716;
+  color: #f2f6ee;
+}
+
+body { margin: 0; }
+
+main {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(6px, 2.5vh, 28px);
+  padding: clamp(8px, 4vmin, 36px) clamp(12px, 6vw, 64px);
+}
+
+.toolbar { display: flex; justify-content: flex-end; }
+
+button {
+  padding: 5px 12px;
+  border: 1px solid #647670;
+  border-radius: 6px;
+  background: #202d29;
+  color: inherit;
+  font: inherit;
+  font-size: .875rem;
+  cursor: pointer;
+}
+
+button[aria-pressed="true"] {
+  background: #c5ecc9;
+  color: #13261c;
+  border-color: #c5ecc9;
+}
+
+button:focus-visible { outline: 2px solid #e4f5db; outline-offset: 3px; }
+
+.clock { display: grid; gap: 4px; }
+
+#date {
+  color: #bac9bf;
+  font-size: clamp(.9rem, 4vmin, 2.25rem);
+}
+
+#clock {
+  font-size: clamp(3.2rem, min(31vw, 42vh), 32rem);
+  line-height: .95;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.schedule {
+  border-top: 1px solid #52645c;
+  padding-top: clamp(6px, 3vmin, 22px);
+}
+
+h1 {
+  margin: 0 0 4px;
+  color: #bac9bf;
+  font-size: clamp(.78rem, 3vmin, 1.45rem);
+  font-weight: 600;
+}
+
+.event {
+  display: flex;
+  gap: .65em;
+  align-items: baseline;
+  flex-wrap: wrap;
+  font-size: clamp(.95rem, 5vmin, 3rem);
+}
+
+#event-time { color: #c5ecc9; font-weight: 650; }
