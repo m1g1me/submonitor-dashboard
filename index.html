@@ -3,9 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.open-meteo.com; object-src 'none'; base-uri 'none'">
   <title>サブモニターダッシュボード</title>
   <link rel="stylesheet" href="styles.css">
+  <script defer src="widget-layout.js"></script>
+  <script defer src="widgets/minute-clock.js"></script>
+  <script defer src="widgets/clock.js"></script>
+  <script defer src="widgets/schedule.js"></script>
+  <script defer src="widgets/weather.js"></script>
   <script defer src="renderer.js"></script>
 </head>
 <body>
@@ -13,17 +18,7 @@
     <div class="toolbar">
       <button type="button" id="pin" aria-pressed="false" disabled>最前面</button>
     </div>
-    <section class="clock" aria-label="現在日時">
-      <time id="date"></time>
-      <time id="clock"></time>
-    </section>
-    <section class="schedule" aria-labelledby="schedule-heading">
-      <h1 id="schedule-heading">次の予定 <span>（仮）</span></h1>
-      <div class="event">
-        <time id="event-time"></time>
-        <span id="event-title"></span>
-      </div>
-    </section>
+    <div id="widgets"></div>
   </main>
 </body>
 </html>

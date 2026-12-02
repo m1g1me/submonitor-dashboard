@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, screen } = require('electron');
+const { app, BrowserWindow, ipcMain, screen, shell } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const { restoreBounds } = require('./window-bounds');
@@ -37,6 +37,12 @@ async function openDashboard() {
     }
   });
   win.removeMenu();
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (url === 'https://open-meteo.com/') {
+      shell.openExternal(url).catch(error => console.error('Could not open weather source:', error));
+    }
+    return { action: 'deny' };
+  });
 
   ipcMain.handle('dashboard:always-on-top', (event, enabled) => {
     if (event.sender !== win.webContents || event.senderFrame !== win.webContents.mainFrame) return;
