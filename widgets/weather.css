@@ -1,0 +1,20 @@
+.weather-periods {
+  display: grid;
+  gap: 3px;
+}
+
+.weather-period {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.weather-label {
+  color: #bac9bf;
+  font-size: .95rem;
+  font-weight: 600;
+}
+
+.weather-high { color: #ffbcad; font-weight: 650; }
+.weather-low { color: #afd8ff; font-weight: 650; }

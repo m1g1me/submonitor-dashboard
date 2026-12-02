@@ -3,124 +3,150 @@
 :root {
   color-scheme: dark;
   font-family: "Segoe UI", "Yu Gothic UI", Meiryo, sans-serif;
-  background: #111716;
+  background: radial-gradient(ellipse at top left, #263b32 0%, #151f1c 55%, #111716 100%);
   color: #f2f6ee;
+  --panel: #202e28;
+  --border: #4a6055;
+  --muted: #bac9bf;
+  --accent: #c5ecc9;
 }
 
 body { margin: 0; }
+[hidden] { display: none !important; }
+
+.dashboard-frame {
+  width: 100%;
+  height: 100vh;
+  container: dashboard / size;
+}
+
+.dashboard-maximized body {
+  height: 100vh;
+  display: grid;
+  place-items: center;
+}
+
+.dashboard-maximized .dashboard-frame {
+  width: min(100%, var(--reference-width));
+  height: min(100vh, var(--reference-height));
+}
 
 main {
-  min-height: 100vh;
+  height: 100%;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: clamp(6px, 2.5vh, 28px);
-  padding: clamp(8px, 4vmin, 36px) clamp(12px, 6vw, 64px);
+  gap: 8px;
+  padding: clamp(8px, 2cqmin, 22px);
 }
 
-#widgets {
+.toolbar {
   display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+
+#clock-slot:empty { display: none; }
+#pin { margin-left: auto; white-space: nowrap; }
+
+#dashboard-panel {
+  display: grid;
   flex: 1;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: inherit;
+  min-height: 0;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: minmax(min-content, 1fr) auto auto auto;
+  grid-template-areas:
+    "schedule schedule schedule weather weather weather"
+    "tasks tasks tasks tasks spotlight spotlight"
+    "music music music music spotlight spotlight"
+    "news news news news news news";
+  gap: 8px;
 }
 
-.toolbar { display: flex; justify-content: flex-end; }
+#widgets { display: contents; }
+#widgets > .schedule { grid-area: schedule; }
+#widgets > .weather { grid-area: weather; }
 
-button {
-  padding: 5px 12px;
+#widgets > section {
+  min-width: 0;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: clamp(7px, 1.45cqmin, 16px);
+}
+
+button, select {
+  padding: 3px 8px;
   border: 1px solid #647670;
   border-radius: 6px;
   background: #202d29;
   color: inherit;
   font: inherit;
-  font-size: .875rem;
-  cursor: pointer;
+  font-size: .98rem;
 }
+
+button { cursor: pointer; }
+button:disabled { cursor: default; }
 
 button[aria-pressed="true"] {
-  background: #c5ecc9;
+  background: var(--accent);
   color: #13261c;
-  border-color: #c5ecc9;
+  border-color: var(--accent);
 }
 
-button:focus-visible { outline: 2px solid #e4f5db; outline-offset: 3px; }
+button:focus-visible, select:focus-visible { outline: 2px solid #e4f5db; outline-offset: 2px; }
 
-.clock { display: grid; gap: 4px; }
-
-.clock-date {
-  color: #bac9bf;
-  font-size: clamp(.9rem, 4vmin, 2.25rem);
-}
-
+.clock { display: flex; flex-direction: row-reverse; align-items: baseline; gap: 10px; }
+.clock-date { color: var(--muted); font-size: clamp(.95rem, 2.4cqmin, 1.25rem); }
 .clock-time {
-  font-size: clamp(3.2rem, min(31vw, 42vh), 32rem);
-  line-height: .95;
+  font-size: clamp(1.85rem, 6cqmin, 2.6rem);
+  line-height: 1;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
 
-.schedule {
-  border-top: 1px solid #52645c;
-  padding-top: clamp(6px, 3vmin, 22px);
-}
-
-.schedule h1 {
+#widgets h1, #widgets h2 {
   margin: 0 0 4px;
-  color: #bac9bf;
-  font-size: clamp(.78rem, 3vmin, 1.45rem);
+  color: var(--accent);
+  font-size: clamp(1rem, 2.85cqmin, 1.35rem);
+  line-height: 1.25;
   font-weight: 600;
 }
 
+.schedule-events { list-style: none; margin: 0; padding: 0; }
 .event {
   display: flex;
-  gap: .65em;
   align-items: baseline;
-  flex-wrap: wrap;
-  font-size: clamp(.95rem, 5vmin, 3rem);
+  gap: .45em;
+  padding-block: 4px;
+  font-size: clamp(.98rem, 2.9cqmin, 1.25rem);
+  line-height: 1.2;
 }
+.event + .event { border-top: 1px solid var(--border); }
+.event-time, .weather-temperature { color: var(--accent); font-weight: 650; }
 
-.event-time { color: #c5ecc9; font-weight: 650; }
+.schedule-status { margin: 4px 0; color: var(--muted); font-size: .98rem; }
+.schedule-status:empty { display: none; }
+.event-time { white-space: nowrap; }
+.event-title { flex: 1; }
 
-.weather {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  padding-top: 8px;
-  border-top: 1px solid #52645c;
-}
+.weather-location, .weather-reading { display: flex; align-items: baseline; gap: 3px 6px; }
+.weather-location { margin-bottom: 4px; }
+.weather-location a { color: var(--muted); font-size: .82rem; }
+.weather-reading { font-size: clamp(.96rem, 2.85cqmin, 1.3rem); flex-wrap: wrap; }
 
-.weather-location,
-.weather-reading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-}
+.list-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; }
+.list-pager { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.list-pager button, .tasks-import-button { padding: 1px 5px; font-size: .85rem; }
+.list-pager output { font-size: .82rem; color: var(--muted); }
+.ellipsis { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-.weather-location a { color: #bac9bf; font-size: .75rem; }
-
-.weather-city {
-  background: #202d29;
-  border: 1px solid #647670;
-  border-radius: 6px;
-  color: inherit;
-  font: inherit;
-  font-size: .875rem;
-  padding: 3px 6px;
-}
-
-.weather-reading { font-size: clamp(.875rem, 4vmin, 2rem); }
-.weather-temperature { color: #c5ecc9; font-weight: 650; }
-
-@media (max-height: 260px) {
-  main { padding-block: 6px; gap: 4px; }
-  .clock-time { font-size: clamp(2.6rem, min(24vw, 32vh), 4rem); }
-  .clock { gap: 0; }
-  .schedule, .weather { padding-top: 3px; }
-  .schedule h1 { margin-bottom: 0; }
-  .weather-location, .weather-reading { column-gap: 6px; }
+@container dashboard (max-height: 660px) {
+  main { padding-block: 8px; }
+  #widgets > section { padding-block: 7px; }
+  .event { padding-block: 2px; }
+  #widgets .news-headlines a { padding-block: 2px; }
+  #widgets > .music { gap: 6px; }
+  #widgets .music-track .music-cover { width: 48px; }
 }

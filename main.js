@@ -1,7 +1,18 @@
-const { app, BrowserWindow, ipcMain, screen, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, screen, shell, safeStorage } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
-const { restoreBounds } = require('./window-bounds');
+const { MIN_SIZE, restoreBounds } = require('./window-bounds');
+const { getChromeMedia } = require('./services/chrome-media');
+const { createGoogleCalendar } = require('./services/google-calendar');
+const { getTopNewsFeed, isNewsArticle } = require('./services/top-news');
+const { isRecommendationLink } = require('./services/recommendations-links');
+const { createRankedRecommendations } = require('./services/ranked-recommendations');
+const { getNotionTodos } = require('./services/notion-todos');
+
+const MAXIMIZED_LAYOUT = { width: 1158, height: 632 };
+
+const configPath = path.join(__dirname, '.env');
+if (fs.existsSync(configPath)) process.loadEnvFile(configPath);
 
 function loadState(file) {
   try {
@@ -22,8 +33,8 @@ async function openDashboard() {
   const state = loadState(file);
   const win = new BrowserWindow({
     ...visibleBounds(state.bounds),
-    minWidth: 280,
-    minHeight: 210,
+    minWidth: MIN_SIZE.width,
+    minHeight: MIN_SIZE.height,
     alwaysOnTop: state.alwaysOnTop === true,
     backgroundColor: '#111716',
     autoHideMenuBar: true,
@@ -37,18 +48,64 @@ async function openDashboard() {
     }
   });
   win.removeMenu();
+  win.webContents.setZoomMode('isolated');
+  let wasMaximized;
+
+  function adjustLayout(synchronize = false) {
+    if (win.isMinimized()) return;
+    const maximized = win.isMaximized();
+    const [width, height] = win.getContentSize();
+    const scale = maximized ? Math.min(width / MAXIMIZED_LAYOUT.width, height / MAXIMIZED_LAYOUT.height) : 1;
+    if (Math.abs(win.webContents.getZoomFactor() - scale) > 0.001) {
+      win.webContents.setZoomFactor(scale);
+    }
+    if (synchronize || wasMaximized !== maximized) {
+      win.webContents.send('dashboard:layout-mode', { maximized, ...MAXIMIZED_LAYOUT });
+      wasMaximized = maximized;
+    }
+  }
+
+  for (const event of ['resize', 'maximize', 'unmaximize', 'restore']) {
+    win.on(event, () => adjustLayout());
+  }
+  win.webContents.on('did-finish-load', () => adjustLayout(true));
   win.webContents.setWindowOpenHandler(({ url }) => {
-    if (url === 'https://open-meteo.com/') {
-      shell.openExternal(url).catch(error => console.error('Could not open weather source:', error));
+    if (url === 'https://open-meteo.com/' || isNewsArticle(url) || isRecommendationLink(url)) {
+      shell.openExternal(url).catch(error => console.error('Could not open external source:', error));
     }
     return { action: 'deny' };
   });
 
-  ipcMain.handle('dashboard:always-on-top', (event, enabled) => {
-    if (event.sender !== win.webContents || event.senderFrame !== win.webContents.mainFrame) return;
-    if (typeof enabled === 'boolean') win.setAlwaysOnTop(enabled);
-    return win.isAlwaysOnTop();
+  const calendar = createGoogleCalendar({
+    credentialsFile: path.join(__dirname, 'google-calendar-client.json'),
+    userData: app.getPath('userData'),
+    safeStorage,
+    openBrowser: url => shell.openExternal(url)
   });
+  const recommendations = createRankedRecommendations({
+    cacheFile: path.join(app.getPath('userData'), 'recommendation-rankings.json')
+  });
+  const handlers = {
+    'dashboard:recommendations-cached': () => recommendations.cached(),
+    'dashboard:recommendations': () => recommendations.list(),
+    'dashboard:recommendation-details': url => recommendations.getDetails(url),
+    'dashboard:calendar-upcoming': () => calendar.getUpcoming(),
+    'dashboard:calendar-connect': () => calendar.connect(),
+    'dashboard:always-on-top': enabled => {
+      if (typeof enabled === 'boolean') win.setAlwaysOnTop(enabled);
+      return win.isAlwaysOnTop();
+    },
+    'dashboard:top-news': () => getTopNewsFeed(),
+    'dashboard:chrome-media': getChromeMedia,
+    'dashboard:notion-todos': () => getNotionTodos()
+  };
+
+  for (const [channel, handle] of Object.entries(handlers)) {
+    ipcMain.handle(channel, (event, ...args) => {
+      if (event.sender !== win.webContents || event.senderFrame !== win.webContents.mainFrame) return;
+      return handle(...args);
+    });
+  }
 
   function ensureVisible() {
     if (win.isMinimized() || win.isMaximized()) return;
@@ -73,9 +130,10 @@ async function openDashboard() {
     }
   });
   win.on('closed', () => {
+    calendar.dispose();
     screen.off('display-removed', ensureVisible);
     screen.off('display-metrics-changed', ensureVisible);
-    ipcMain.removeHandler('dashboard:always-on-top');
+    for (const channel of Object.keys(handlers)) ipcMain.removeHandler(channel);
   });
   win.once('ready-to-show', () => win.show());
   await win.loadFile(path.join(__dirname, 'index.html'));

@@ -1,0 +1,43 @@
+#widgets > .tasks { grid-area: tasks; }
+
+.tasks p {
+  color: var(--muted);
+  font-size: .92rem;
+  margin: 2px 0;
+}
+
+.tasks p:empty { display: none; }
+
+.tasks-items {
+  list-style: none;
+  margin: 4px 0;
+  padding: 0;
+}
+
+.tasks-items li {
+  display: grid;
+  grid-template-columns: 3.8rem minmax(0, 1fr) auto;
+  gap: 5px;
+  align-items: baseline;
+  font-size: 1rem;
+  padding-block: 2px;
+}
+
+.tasks-source, .tasks-due { color: var(--accent); font-size: .83rem; }
+.tasks-due { max-width: min(14cqw, 9rem); }
+
+.tasks dialog {
+  width: min(390px, 85cqw);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+  background: var(--panel);
+  color: inherit;
+}
+
+.tasks dialog::backdrop { background: rgb(0 0 0 / 55%); }
+.tasks dialog h3 { margin: 0 0 10px; font-size: 1rem; }
+.tasks dialog label { display: grid; gap: 5px; font-size: 1rem; }
+.tasks dialog input { max-width: 100%; }
+.tasks dialog footer { display: flex; gap: 8px; margin-top: 10px; }
+.tasks dialog form { margin-left: auto; }

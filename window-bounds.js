@@ -1,4 +1,5 @@
-const DEFAULT_SIZE = { width: 680, height: 420 };
+const MIN_SIZE = { width: 660, height: 670 };
+const DEFAULT_SIZE = { width: 860, height: 700 };
 
 function isValid(bounds) {
   return bounds && ['x', 'y', 'width', 'height'].every(
@@ -24,7 +25,8 @@ function restoreBounds(saved, workAreas, primary) {
   let area = primary;
   let largestOverlap = 0;
   if (isValid(saved)) {
-    if (workAreas.some(candidate => fits(saved, candidate))) return saved;
+    if (saved.width >= MIN_SIZE.width && saved.height >= MIN_SIZE.height &&
+        workAreas.some(candidate => fits(saved, candidate))) return saved;
     for (const candidate of workAreas) {
       const intersection = overlap(saved, candidate);
       if (intersection > largestOverlap) {
@@ -35,8 +37,8 @@ function restoreBounds(saved, workAreas, primary) {
   }
 
   const size = isValid(saved) ? saved : DEFAULT_SIZE;
-  const width = Math.min(area.width, Math.max(Math.min(280, area.width), size.width));
-  const height = Math.min(area.height, Math.max(Math.min(210, area.height), size.height));
+  const width = Math.min(area.width, Math.max(Math.min(MIN_SIZE.width, area.width), size.width));
+  const height = Math.min(area.height, Math.max(Math.min(MIN_SIZE.height, area.height), size.height));
   const x = largestOverlap
     ? Math.max(area.x, Math.min(saved.x, area.x + area.width - width))
     : area.x + Math.floor((area.width - width) / 2);
@@ -46,4 +48,4 @@ function restoreBounds(saved, workAreas, primary) {
   return { x, y, width, height };
 }
 
-module.exports = { restoreBounds };
+module.exports = { MIN_SIZE, restoreBounds };

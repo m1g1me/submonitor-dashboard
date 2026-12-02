@@ -3,22 +3,100 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.open-meteo.com; object-src 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://books.google.com; connect-src https://api.open-meteo.com; object-src 'none'; base-uri 'none'">
   <title>サブモニターダッシュボード</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="widgets/weather.css">
+  <link rel="stylesheet" href="widgets/news.css">
+  <link rel="stylesheet" href="widgets/music.css">
+  <link rel="stylesheet" href="widgets/tasks.css">
+  <link rel="stylesheet" href="widgets/recommendations.css">
   <script defer src="widget-layout.js"></script>
   <script defer src="widgets/minute-clock.js"></script>
   <script defer src="widgets/clock.js"></script>
   <script defer src="widgets/schedule.js"></script>
   <script defer src="widgets/weather.js"></script>
+  <script defer src="widgets/news.js"></script>
+  <script defer src="widgets/music.js"></script>
+  <script defer src="widgets/paged-list.js"></script>
+  <script defer src="widgets/chat-reminders.js"></script>
+  <script defer src="widgets/tasks.js"></script>
+  <script defer src="widgets/recommendations.js"></script>
   <script defer src="renderer.js"></script>
 </head>
 <body>
-  <main>
-    <div class="toolbar">
-      <button type="button" id="pin" aria-pressed="false" disabled>最前面</button>
-    </div>
-    <div id="widgets"></div>
-  </main>
+  <div class="dashboard-frame">
+    <main>
+      <div class="toolbar">
+        <div id="clock-slot"></div>
+        <div class="view-tabs" role="tablist" aria-label="表示画面">
+          <button type="button" role="tab" id="dashboard-tab" aria-selected="true" aria-controls="dashboard-panel">ダッシュボード</button>
+          <button type="button" role="tab" id="recommendations-tab" aria-selected="false" aria-controls="recommendations" tabindex="-1">おすすめ</button>
+        </div>
+        <button type="button" id="pin" aria-pressed="false" disabled>最前面</button>
+      </div>
+      <div id="dashboard-panel" role="tabpanel" aria-labelledby="dashboard-tab">
+        <div id="widgets"></div>
+        <aside class="recommend-spotlight" aria-labelledby="spotlight-heading">
+          <h2 id="spotlight-heading">おすすめ</h2>
+          <div class="spotlight-pick" aria-live="polite">
+            <div class="spotlight-summary">
+              <span class="spotlight-placeholder" aria-hidden="true"></span>
+              <a class="spotlight-image-link" target="_blank" rel="noopener noreferrer" hidden>
+                <img class="spotlight-image" alt="" referrerpolicy="no-referrer">
+              </a>
+              <div class="spotlight-name">
+                <span class="spotlight-kind"></span>
+                <a class="spotlight-link" target="_blank" rel="noopener noreferrer"></a>
+              </div>
+            </div>
+            <p class="spotlight-description" hidden></p>
+            <a class="spotlight-details" target="_blank" rel="noopener noreferrer" hidden>紹介文 · Wikipedia</a>
+            <a class="spotlight-credit ellipsis" target="_blank" rel="noopener noreferrer" hidden></a>
+          </div>
+          <button type="button" class="spotlight-next" hidden>別の候補</button>
+        </aside>
+      </div>
+      <div id="recommendations" role="tabpanel" aria-labelledby="recommendations-tab" hidden>
+        <div class="recommend-grid">
+          <section class="recommend-card" data-kind="books" aria-labelledby="recommend-books">
+            <h2 id="recommend-books">本</h2>
+            <a class="recommend-source" href="https://bookmeter.com/rankings/latest/read_book/bunko" target="_blank" rel="noopener noreferrer">読書メーターの人気本を見る ↗</a>
+            <div class="list-heading"><h3>読みたい本</h3><div class="list-pager" hidden>
+              <button type="button" aria-label="前のページ">‹</button>
+              <output></output>
+              <button type="button" aria-label="次のページ">›</button>
+            </div></div>
+            <ul class="recommend-list" hidden></ul>
+            <p class="recommend-empty">保存した本はありません</p>
+            <button type="button" class="recommend-add">本を追加</button>
+          </section>
+          <section class="recommend-card" data-kind="films" aria-labelledby="recommend-films">
+            <h2 id="recommend-films">映画・ドラマ・アニメ</h2>
+            <a class="recommend-source" href="https://filmarks.com/list/trend" target="_blank" rel="noopener noreferrer">Filmarks の話題の映画を見る ↗</a>
+            <div class="list-heading"><h3>観たい作品</h3><div class="list-pager" hidden>
+              <button type="button" aria-label="前のページ">‹</button>
+              <output></output>
+              <button type="button" aria-label="次のページ">›</button>
+            </div></div>
+            <ul class="recommend-list" hidden></ul>
+            <p class="recommend-empty">保存した作品はありません</p>
+            <button type="button" class="recommend-add">作品を追加</button>
+          </section>
+        </div>
+        <p class="recommend-status" role="status"></p>
+        <dialog aria-labelledby="recommend-dialog-heading">
+          <h3 id="recommend-dialog-heading"></h3>
+          <form>
+            <label>作品名 <input name="title" maxlength="120" required autofocus></label>
+            <label>作品ページの URL <input name="url" type="url" maxlength="300" required></label>
+            <p role="alert"></p>
+            <button type="submit">保存</button>
+          </form>
+          <form method="dialog"><button>キャンセル</button></form>
+        </dialog>
+      </div>
+    </main>
+  </div>
 </body>
 </html>
