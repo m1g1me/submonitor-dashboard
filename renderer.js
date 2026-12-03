@@ -36,6 +36,7 @@ const primaryViews = [...viewMenu.querySelectorAll('[aria-labelledby="primary-vi
 const edgeArrows = [...document.querySelectorAll('.edge-view-arrow')];
 const edgeRevealDistance = 52;
 const catPanel = document.querySelector('#cat-panel');
+const setOrsayVisible = createOrsayCrowdView(document.querySelector('#orsay-panel'));
 const weatherWidget = document.querySelector('#widgets > .weather');
 const musicWidget = document.querySelector('#widgets > .music');
 const preferredViewKey = 'dashboard.primaryView';
@@ -62,6 +63,7 @@ function selectView(tab) {
     else item.removeAttribute('aria-current');
     document.getElementById(item.getAttribute('aria-controls')).hidden = !active;
   }
+  setOrsayVisible(tab.id === 'orsay-tab');
   for (const arrow of edgeArrows) {
     arrow.hidden = !primary;
     if (!primary) continue;

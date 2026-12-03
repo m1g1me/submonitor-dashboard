@@ -8,6 +8,8 @@ const { getTopNewsFeed, isNewsArticle } = require('./services/top-news');
 const { isRecommendationLink } = require('./services/recommendations-links');
 const { createRankedRecommendations } = require('./services/ranked-recommendations');
 const { getNotionTodos } = require('./services/notion-todos');
+const { getOrsayCrowd, orsayLinks } = require('./services/orsay-crowd');
+const { updateOrsaySnapshots } = require('./services/orsay-snapshots');
 
 const MAXIMIZED_LAYOUT = { width: 1158, height: 632 };
 
@@ -69,7 +71,7 @@ async function openDashboard() {
   }
   win.webContents.on('did-finish-load', () => adjustLayout(true));
   win.webContents.setWindowOpenHandler(({ url }) => {
-    if (url === 'https://open-meteo.com/' || isNewsArticle(url) || isRecommendationLink(url)) {
+    if (url === 'https://open-meteo.com/' || orsayLinks.has(url) || isNewsArticle(url) || isRecommendationLink(url)) {
       shell.openExternal(url).catch(error => console.error('Could not open external source:', error));
     }
     return { action: 'deny' };
@@ -92,7 +94,17 @@ async function openDashboard() {
     'dashboard:calendar-connect': () => calendar.connect(),
     'dashboard:top-news': () => getTopNewsFeed(),
     'dashboard:chrome-media': getChromeMedia,
-    'dashboard:notion-todos': () => getNotionTodos()
+    'dashboard:notion-todos': () => getNotionTodos(),
+    'dashboard:orsay-crowd': async () => {
+      const data = await getOrsayCrowd();
+      try {
+        const file = path.join(app.getPath('userData'), 'orsay-forecast-snapshots.json');
+        return { ...data, snapshots: updateOrsaySnapshots(file, data) };
+      } catch (error) {
+        console.error('Could not save Orsay forecasts:', error);
+        return { ...data, snapshots: null };
+      }
+    }
   };
 
   for (const [channel, handle] of Object.entries(handlers)) {

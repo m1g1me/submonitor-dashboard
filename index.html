@@ -6,6 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://books.google.com; connect-src https://api.open-meteo.com; object-src 'none'; base-uri 'none'">
   <title>サブモニターダッシュボード</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="widgets/orsay-crowd.css">
   <link rel="stylesheet" href="widgets/weather.css">
   <link rel="stylesheet" href="widgets/weather-pet.css">
   <link rel="stylesheet" href="widgets/news.css">
@@ -25,6 +26,7 @@
   <script defer src="widgets/paged-list.js"></script>
   <script defer src="widgets/tasks.js"></script>
   <script defer src="widgets/recommendations.js"></script>
+  <script defer src="widgets/orsay-crowd.js"></script>
   <script defer src="renderer.js"></script>
 </head>
 <body>
@@ -42,6 +44,7 @@
             <div class="view-menu-group" role="group" aria-labelledby="secondary-views">
               <span id="secondary-views">サブ機能</span>
               <button type="button" id="pet-debug-tab" aria-controls="pet-debug">猫</button>
+              <button type="button" id="orsay-tab" aria-controls="orsay-panel">オルセー展 混雑マップ</button>
             </div>
           </nav>
         </details>
@@ -113,6 +116,59 @@
           </fieldset>
           <p>日中はときどき自分から動き、夜は丸くなって眠ります。</p>
         </div>
+      </section>
+      <section id="orsay-panel" aria-labelledby="orsay-tab" hidden>
+        <header class="orsay-heading">
+          <p>東京都美術館 · 企画展示室</p>
+          <h1>オルセー展 混雑マップ</h1>
+          <p>2026年11月14日〜2027年3月28日</p>
+        </header>
+        <section class="orsay-heatmap" aria-labelledby="orsay-heatmap-title">
+          <div class="orsay-heatmap-header">
+            <h2 id="orsay-heatmap-title">入場待ち時間</h2>
+            <div class="orsay-period-controls" aria-label="ヒートマップの表示期間">
+              <select id="orsay-chart-mode" aria-label="グラフの種類">
+                <option value="heatmap">ヒートマップ</option>
+                <option value="daily">時間帯別</option>
+                <option value="best">狙い目</option>
+              </select>
+              <select id="orsay-prediction-mode" aria-label="混雑予測の種類">
+                <option value="feed">配信元の実測・予測</option>
+                <option value="local">独自予測</option>
+              </select>
+              <button type="button" data-week="-1" aria-label="前の7日間">‹</button>
+              <button type="button" data-week="0">今日へ</button>
+              <button type="button" data-week="1" aria-label="次の7日間">›</button>
+            </div>
+          </div>
+          <table class="orsay-table" aria-describedby="orsay-legend">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+          <div id="orsay-alternative-chart" hidden>
+            <label class="orsay-chart-date">表示日 <select id="orsay-chart-date"></select></label>
+            <p class="orsay-chart-summary orsay-note"></p>
+            <ol class="orsay-chart-rows"></ol>
+          </div>
+          <p id="orsay-legend" class="orsay-note">
+            分（日本時間） <span data-level="low">0〜14</span> <span data-level="medium">15〜44</span>
+            <span data-level="high">45以上</span>　数字＝実測 ／ ~＝予測 ／ —＝データなし
+          </p>
+          <p class="orsay-backtest orsay-note" hidden></p>
+          <p class="orsay-snapshots orsay-note" hidden></p>
+        </section>
+        <p class="orsay-status" role="status">混雑情報を取得中</p>
+        <ol class="orsay-map" aria-label="会場の案内図">
+          <li data-spot="entrance"><strong>展覧会入口</strong><span>入場待ち</span><output>—</output></li>
+          <li data-spot="gallery"><strong>企画展示室</strong><span>展示室内の混雑</span><output>公表なし</output></li>
+          <li data-spot="shop"><strong>特設ショップ</strong><span>会計待ち</span><output>—</output></li>
+        </ol>
+        <nav class="orsay-links" aria-label="混雑情報の出典と会場案内">
+          <a href="https://x.com/orsay_annai" target="_blank" rel="noopener noreferrer">公式混雑案内</a>
+          <a href="https://www.tobikan.jp/exhibition/2026_orsay.html" target="_blank" rel="noopener noreferrer">展覧会情報</a>
+          <a href="https://orsay.komiyoso.com/map" target="_blank" rel="noopener noreferrer">館内案内図（非公式）</a>
+          <a href="https://orsay.komiyoso.com/" target="_blank" rel="noopener noreferrer">データ提供元・混雑予想</a>
+        </nav>
       </section>
     </main>
   </div>

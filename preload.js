@@ -11,5 +11,6 @@ contextBridge.exposeInMainWorld('dashboard', {
   connectCalendar: () => ipcRenderer.invoke('dashboard:calendar-connect'),
   topNewsFeed: () => ipcRenderer.invoke('dashboard:top-news'),
   chromeMedia: () => ipcRenderer.invoke('dashboard:chrome-media'),
-  notionTodos: () => ipcRenderer.invoke('dashboard:notion-todos')
+  notionTodos: () => ipcRenderer.invoke('dashboard:notion-todos'),
+  orsayCrowd: () => ipcRenderer.invoke('dashboard:orsay-crowd')
 });
