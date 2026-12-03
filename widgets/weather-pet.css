@@ -34,3 +34,35 @@
 .pet-dialog label { display: grid; gap: 7px; }
 .pet-dialog input { width: 100%; padding: 5px; font: inherit; }
 .pet-dialog footer { display: flex; justify-content: flex-end; gap: 6px; margin-top: 12px; }
+
+#pet-debug {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(12px, 3cqw, 36px);
+  padding: clamp(12px, 3cqw, 36px);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--panel);
+}
+
+#pet-debug-preview { width: min(100%, 110cqh); justify-self: center; }
+#pet-debug .pet-window { height: auto; aspect-ratio: 88 / 57; }
+#pet-debug .pet-pixels { object-fit: contain; }
+#pet-debug .pet-mood { font-size: 1rem; }
+.pet-debug-controls { display: grid; gap: 14px; }
+.pet-debug-month { display: flex; align-items: center; gap: 10px; color: var(--accent); }
+.pet-debug-controls fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+.pet-debug-controls legend { color: var(--accent); }
+.pet-debug-controls p { margin: 0; color: var(--muted); }
+.pet-debug-controls button[aria-pressed="true"] { background: var(--accent); color: #13261c; }
+.pet-debug-controls button:disabled { opacity: .55; }

@@ -16,7 +16,9 @@
   <script defer src="widgets/minute-clock.js"></script>
   <script defer src="widgets/clock.js"></script>
   <script defer src="widgets/schedule.js"></script>
+  <script defer src="widgets/weather-pet-seasons.js"></script>
   <script defer src="widgets/weather-pet.js"></script>
+  <script defer src="widgets/weather-pet-debug.js"></script>
   <script defer src="widgets/weather.js"></script>
   <script defer src="widgets/news.js"></script>
   <script defer src="widgets/music.js"></script>
@@ -29,16 +31,26 @@
   <div class="dashboard-frame">
     <main>
       <div class="toolbar">
+        <details class="view-menu">
+          <summary aria-label="画面切り替え" title="画面切り替え"><span aria-hidden="true"></span></summary>
+          <nav aria-label="表示画面">
+            <div class="view-menu-group" role="group" aria-labelledby="primary-views">
+              <span id="primary-views">主機能</span>
+              <button type="button" id="cat-tab" aria-current="true" aria-controls="cat-panel">ホーム</button>
+              <button type="button" id="dashboard-tab" aria-controls="dashboard-panel">ダッシュボード</button>
+            </div>
+            <div class="view-menu-group" role="group" aria-labelledby="secondary-views">
+              <span id="secondary-views">サブ機能</span>
+              <button type="button" id="pet-debug-tab" aria-controls="pet-debug">猫</button>
+            </div>
+          </nav>
+        </details>
         <div id="clock-slot"></div>
-        <div class="view-tabs" role="tablist" aria-label="表示画面">
-          <button type="button" role="tab" id="dashboard-tab" aria-selected="true" aria-controls="dashboard-panel">ダッシュボード</button>
-          <button type="button" role="tab" id="recommendations-tab" aria-selected="false" aria-controls="recommendations" tabindex="-1">おすすめ</button>
-        </div>
-        <button type="button" id="refresh-dashboard" title="ダッシュボードを更新">
-          <span aria-hidden="true">↻</span> 更新
+        <button type="button" id="refresh-dashboard" aria-label="更新" title="更新">
+          <span aria-hidden="true">↻</span>
         </button>
       </div>
-      <div id="dashboard-panel" role="tabpanel" aria-labelledby="dashboard-tab">
+      <section id="dashboard-panel" aria-labelledby="dashboard-tab" hidden>
         <div id="widgets"></div>
         <aside class="recommend-spotlight" aria-labelledby="spotlight-heading">
           <header class="spotlight-header">
@@ -63,47 +75,48 @@
             <a class="spotlight-credit ellipsis" target="_blank" rel="noopener noreferrer" hidden></a>
           </div>
         </aside>
-      </div>
-      <div id="recommendations" role="tabpanel" aria-labelledby="recommendations-tab" hidden>
-        <div class="recommend-grid">
-          <section class="recommend-card" data-kind="books" aria-labelledby="recommend-books">
-            <h2 id="recommend-books">本</h2>
-            <a class="recommend-source" href="https://bookmeter.com/rankings/latest/read_book/bunko" target="_blank" rel="noopener noreferrer">読書メーターの人気本を見る ↗</a>
-            <div class="list-heading"><h3>読みたい本</h3><div class="list-pager" hidden>
-              <button type="button" aria-label="前のページ">‹</button>
-              <output></output>
-              <button type="button" aria-label="次のページ">›</button>
-            </div></div>
-            <ul class="recommend-list" hidden></ul>
-            <p class="recommend-empty">保存した本はありません</p>
-            <button type="button" class="recommend-add">本を追加</button>
-          </section>
-          <section class="recommend-card" data-kind="films" aria-labelledby="recommend-films">
-            <h2 id="recommend-films">映画・ドラマ・アニメ</h2>
-            <a class="recommend-source" href="https://filmarks.com/list/trend" target="_blank" rel="noopener noreferrer">Filmarks の話題の映画を見る ↗</a>
-            <div class="list-heading"><h3>観たい作品</h3><div class="list-pager" hidden>
-              <button type="button" aria-label="前のページ">‹</button>
-              <output></output>
-              <button type="button" aria-label="次のページ">›</button>
-            </div></div>
-            <ul class="recommend-list" hidden></ul>
-            <p class="recommend-empty">保存した作品はありません</p>
-            <button type="button" class="recommend-add">作品を追加</button>
-          </section>
+      </section>
+      <section id="cat-panel" aria-labelledby="cat-tab"></section>
+      <section id="pet-debug" aria-labelledby="pet-debug-tab" hidden>
+        <div id="pet-debug-preview"></div>
+        <div class="pet-debug-controls">
+          <label class="pet-debug-month">
+            月
+            <select id="pet-debug-month">
+              <option value="">現在の月</option>
+            </select>
+          </label>
+          <fieldset>
+            <legend>窓辺の天気</legend>
+            <button type="button" data-weather="sun" aria-pressed="true">晴れ</button>
+            <button type="button" data-weather="cloud" aria-pressed="false">くもり</button>
+            <button type="button" data-weather="rain" aria-pressed="false">雨</button>
+            <button type="button" data-weather="snow" aria-pressed="false">雪</button>
+          </fieldset>
+          <fieldset>
+            <legend>時間帯</legend>
+            <button type="button" data-period="morning" aria-pressed="false">朝</button>
+            <button type="button" data-period="day" aria-pressed="true">昼</button>
+            <button type="button" data-period="evening" aria-pressed="false">夕方</button>
+            <button type="button" data-period="night" aria-pressed="false">夜</button>
+          </fieldset>
+          <fieldset>
+            <legend>猫の動き</legend>
+            <button type="button" data-pose="blink">まばたき</button>
+            <button type="button" data-pose="tail">尻尾を上げる</button>
+            <button type="button" data-pose="look">顔を上げる</button>
+            <button type="button" data-pose="stretch">伸びをする</button>
+            <button type="button" data-pose="walk">歩き回る</button>
+            <button type="button" data-pose="yawn">あくび</button>
+            <button type="button" data-pose="gaze">外を眺める</button>
+            <button type="button" id="pet-debug-santa">サンタのそり</button>
+          </fieldset>
+          <p>日中はときどき自分から動き、夜は丸くなって眠ります。</p>
         </div>
-        <p class="recommend-status" role="status"></p>
-        <dialog aria-labelledby="recommend-dialog-heading">
-          <h3 id="recommend-dialog-heading"></h3>
-          <form>
-            <label>作品名 <input name="title" maxlength="120" required autofocus></label>
-            <label>作品ページの URL <input name="url" type="url" maxlength="300" required></label>
-            <p role="alert"></p>
-            <button type="submit">保存</button>
-          </form>
-          <form method="dialog"><button>キャンセル</button></form>
-        </dialog>
-      </div>
+      </section>
     </main>
   </div>
+  <button type="button" class="edge-view-arrow edge-view-left" data-step="-1" aria-label="前の画面">‹</button>
+  <button type="button" class="edge-view-arrow edge-view-right" data-step="1" aria-label="次の画面">›</button>
 </body>
 </html>

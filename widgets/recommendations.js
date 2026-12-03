@@ -1,10 +1,4 @@
 function setupRecommendations() {
-  const panel = document.querySelector('#recommendations');
-  const dialog = panel.querySelector('dialog');
-  const form = dialog.querySelector('form');
-  const titleInput = form.elements.title;
-  const urlInput = form.elements.url;
-  const status = form.querySelector('[role="alert"]');
   const spotlight = document.querySelector('.recommend-spotlight');
   const spotlightLink = spotlight.querySelector('.spotlight-link');
   const spotlightKind = spotlight.querySelector('.spotlight-kind');
@@ -92,7 +86,6 @@ function setupRecommendations() {
     films: /^https:\/\/filmarks\.com\/(?:movies\/\d+|(?:dramas|animes)\/\d+(?:\/\d+)?)\/?$/
   };
   let items = [];
-  let category;
 
   function normalize(raw, kind) {
     const url = URL.parse(raw.trim());
@@ -110,93 +103,11 @@ function setupRecommendations() {
         Object.hasOwn(patterns, item.kind) && normalize(item.url, item.kind) === item.url);
     }
   } catch {
-    // A new list is available if saved entries cannot be read.
+    // The catalog remains available if saved entries cannot be read.
   }
 
-  const cards = [...panel.querySelectorAll('[data-kind]')].map(card => {
-    const kind = card.dataset.kind;
-    const empty = card.querySelector('.recommend-empty');
-    const showItems = createPagedList(card, item => {
-      const row = document.createElement('li');
-      const link = document.createElement('a');
-      link.className = 'ellipsis';
-      link.href = item.url;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.textContent = link.title = item.title;
-      const remove = document.createElement('button');
-      remove.type = 'button';
-      remove.textContent = '削除';
-      remove.setAttribute('aria-label', item.title + ' を削除');
-      remove.addEventListener('click', () => {
-        if (save(items.filter(entry => entry.url !== item.url))) {
-          render();
-          card.querySelector('.recommend-add').focus();
-        }
-      });
-      row.append(link, remove);
-      return row;
-    });
+  showSpotlight();
 
-    card.querySelector('.recommend-add').addEventListener('click', () => {
-      category = kind;
-      dialog.querySelector('h3').textContent = kind === 'books' ? '読みたい本を追加' : '観たい作品を追加';
-      urlInput.placeholder = kind === 'books' ? 'https://bookmeter.com/books/…' : 'https://filmarks.com/movies/…';
-      urlInput.setCustomValidity('');
-      status.textContent = '';
-      form.reset();
-      dialog.showModal();
-    });
-    return { kind, empty, showItems };
-  });
-
-  function render() {
-    showSpotlight();
-    for (const { kind, empty, showItems } of cards) {
-      const entries = items.filter(item => item.kind === kind);
-      showItems(entries);
-      empty.hidden = entries.length > 0;
-    }
-  }
-
-  function save(next) {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(next));
-      items = next;
-      return true;
-    } catch {
-      panel.querySelector('.recommend-status').textContent = 'リストを保存できませんでした';
-      return false;
-    }
-  }
-
-  urlInput.addEventListener('input', () => urlInput.setCustomValidity(''));
-  form.addEventListener('submit', event => {
-    event.preventDefault();
-    const url = normalize(urlInput.value, category);
-    if (!url) {
-      urlInput.setCustomValidity('このサービスの作品詳細ページの URL を入力してください');
-      urlInput.reportValidity();
-      return;
-    }
-    const title = titleInput.value.trim();
-    if (!title) {
-      status.textContent = '作品名を入力してください';
-      titleInput.focus();
-      return;
-    }
-    if (items.some(item => item.url === url)) {
-      status.textContent = 'この作品は登録済みです';
-      return;
-    }
-    if (!save([{ kind: category, title, url }, ...items])) {
-      status.textContent = 'リストを保存できませんでした';
-      return;
-    }
-    render();
-    dialog.close();
-  });
-  render();
   async function refreshCatalog(read = window.dashboard.recommendations) {
     try {
       const works = await read();

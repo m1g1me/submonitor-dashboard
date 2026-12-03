@@ -71,7 +71,7 @@ function createWeatherWidget() {
     if ([45, 48].includes(code)) return ['🌫️', '霧'];
     if ([51, 53, 55, 56, 57].includes(code)) return ['🌦️', '霧雨'];
     if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return ['🌧️', '雨'];
-    if ([71, 73, 75, 77, 85, 86].includes(code)) return ['🌨️', '雪'];
+    if (isSnowWeatherCode(code)) return ['🌨️', '雪'];
     if ([95, 96, 99].includes(code)) return ['⛈️', '雷雨'];
     return ['', '天気不明'];
   }

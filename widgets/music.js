@@ -1,7 +1,7 @@
 function createMusicWidget() {
   const element = document.createElement('section');
   element.className = 'music';
-  element.setAttribute('aria-labelledby', 'music-heading');
+  element.setAttribute('aria-label', '音楽');
   element.innerHTML = `
     <div class="music-now">
       <div class="music-track" aria-live="polite"></div>
@@ -10,7 +10,7 @@ function createMusicWidget() {
       </div>
     </div>
     <div class="music-history">
-      <h2 id="music-heading">最近再生した曲</h2>
+      <h2>最近再生した曲</h2>
       <ol class="music-recent"></ol>
       <p class="music-empty">再生した曲がここに表示されます</p>
     </div>

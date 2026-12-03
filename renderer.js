@@ -1,4 +1,12 @@
 const frame = document.querySelector('.dashboard-frame');
+updateEveryMinute(now => {
+  const root = document.documentElement;
+  const season = dashboardSeason(now);
+  if (root.dataset.season === season) return;
+  root.dataset.season = season;
+  window.dispatchEvent(new Event('seasonchange'));
+});
+
 window.dashboard.onLayoutMode(({ maximized, width, height }) => {
   frame.style.setProperty('--reference-width', width + 'px');
   frame.style.setProperty('--reference-height', height + 'px');
@@ -12,7 +20,8 @@ const widgetRegistry = new Map([
   ['music', createMusicWidget],
   ['news', createNewsWidget]
 ]);
-const setClock = createWidgetLayout(document.querySelector('#clock-slot'), new Map([['clock', createClockWidget]]));
+const clockSlot = document.querySelector('#clock-slot');
+const setClock = createWidgetLayout(clockSlot, new Map([['clock', createClockWidget]]));
 const setGridWidgets = createWidgetLayout(document.querySelector('#widgets'), widgetRegistry);
 function setVisibleWidgets(ids) {
   setClock(ids);
@@ -20,37 +29,95 @@ function setVisibleWidgets(ids) {
 }
 setVisibleWidgets(['clock', ...widgetRegistry.keys()]);
 
-const viewTabs = [...document.querySelectorAll('.view-tabs [role="tab"]')];
+const viewMenu = document.querySelector('.view-menu');
+const menuToggle = viewMenu.querySelector('summary');
+const viewTabs = [...viewMenu.querySelectorAll('button[aria-controls]')];
+const primaryViews = [...viewMenu.querySelectorAll('[aria-labelledby="primary-views"] button')];
+const edgeArrows = [...document.querySelectorAll('.edge-view-arrow')];
+const edgeRevealDistance = 52;
+const catPanel = document.querySelector('#cat-panel');
+const weatherWidget = document.querySelector('#widgets > .weather');
+const musicWidget = document.querySelector('#widgets > .music');
+const preferredViewKey = 'dashboard.primaryView';
+
+function adjacentTab(tab, step) {
+  const index = primaryViews.indexOf(tab);
+  return primaryViews[(index + step + primaryViews.length) % primaryViews.length];
+}
 
 function selectView(tab) {
+  const catMode = tab.id === 'cat-tab';
+  if (catMode && !catPanel.contains(weatherWidget)) {
+    catPanel.append(clockSlot, weatherWidget, musicWidget);
+  } else if (!catMode && catPanel.contains(weatherWidget)) {
+    viewMenu.after(clockSlot);
+    setGridWidgets([...widgetRegistry.keys()]);
+  }
+  const primary = primaryViews.includes(tab);
+  if (primary) localStorage.setItem(preferredViewKey, tab.id);
+
   for (const item of viewTabs) {
     const active = item === tab;
-    item.setAttribute('aria-selected', String(active));
-    item.tabIndex = active ? 0 : -1;
+    if (active) item.setAttribute('aria-current', 'true');
+    else item.removeAttribute('aria-current');
     document.getElementById(item.getAttribute('aria-controls')).hidden = !active;
+  }
+  for (const arrow of edgeArrows) {
+    arrow.hidden = !primary;
+    if (!primary) continue;
+    const destination = adjacentTab(tab, Number(arrow.dataset.step));
+    arrow.dataset.viewTarget = destination.id;
+    arrow.title = destination.textContent.trim() + 'へ切り替え';
+    arrow.setAttribute('aria-label', arrow.title);
   }
 }
 
-for (const tab of viewTabs) {
-  tab.addEventListener('click', () => selectView(tab));
-  tab.addEventListener('keydown', event => {
-    if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
-    event.preventDefault();
-    const index = event.key === 'Home' ? 0 : event.key === 'End' ? viewTabs.length - 1
-      : (viewTabs.indexOf(tab) + (event.key === 'ArrowRight' ? 1 : -1) + viewTabs.length) % viewTabs.length;
-    selectView(viewTabs[index]);
-    viewTabs[index].focus();
+function setPointerEdge(edge) {
+  document.documentElement.dataset.pointerEdge = edge;
+}
+
+document.addEventListener('pointermove', event => {
+  if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+  const edge = event.clientX < edgeRevealDistance ? 'left'
+    : window.innerWidth - event.clientX <= edgeRevealDistance ? 'right' : '';
+  setPointerEdge(edge);
+}, { passive: true });
+document.documentElement.addEventListener('pointerleave', () => setPointerEdge(''));
+window.addEventListener('blur', () => setPointerEdge(''));
+
+for (const arrow of edgeArrows) {
+  arrow.addEventListener('click', () => {
+    const tab = document.getElementById(arrow.dataset.viewTarget);
+    viewMenu.open = false;
+    selectView(tab);
   });
 }
 
+for (const tab of viewTabs) {
+  tab.addEventListener('click', () => {
+    selectView(tab);
+    viewMenu.open = false;
+    menuToggle.focus({ preventScroll: true });
+  });
+}
+
+document.addEventListener('click', event => {
+  if (viewMenu.open && !viewMenu.contains(event.target)) viewMenu.open = false;
+});
+viewMenu.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || !viewMenu.open) return;
+  viewMenu.open = false;
+  menuToggle.focus({ preventScroll: true });
+});
+
 const refresh = document.querySelector('#refresh-dashboard');
 const reloadTab = sessionStorage.getItem('dashboard.reloadTab');
-const restoredTab = viewTabs.find(tab => tab.id === reloadTab);
+const restoredTab = viewTabs.find(tab => tab.id === (reloadTab ?? localStorage.getItem(preferredViewKey)));
 sessionStorage.removeItem('dashboard.reloadTab');
-if (restoredTab) selectView(restoredTab);
+selectView(restoredTab ?? viewTabs[0]);
 
 refresh.addEventListener('click', () => {
-  const selected = viewTabs.find(tab => tab.getAttribute('aria-selected') === 'true');
+  const selected = viewMenu.querySelector('[aria-current="true"]');
   if (selected) sessionStorage.setItem('dashboard.reloadTab', selected.id);
   window.location.reload();
 });
