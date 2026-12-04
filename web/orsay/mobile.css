@@ -1,0 +1,36 @@
+:root {
+  --accent: #b5dfbf;
+  --text: #f2f6ee;
+  --muted: #b6c3ba;
+  --panel: #202c26;
+  --border: #45564b;
+  font-family: system-ui, sans-serif;
+  background: #131d18;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+[hidden] { display: none !important; }
+body { margin: 0; }
+main { max-width: 900px; margin-inline: auto; }
+#orsay-panel { gap: 14px; padding: clamp(12px, 4vw, 28px); }
+.orsay-heading h1 { font-size: clamp(1.35rem, 5vw, 2.15rem); }
+.orsay-heatmap-header { flex-wrap: wrap; }
+.orsay-period-controls { flex-wrap: wrap; }
+.orsay-period-controls button, .orsay-period-controls select, .orsay-chart-date select {
+  min-height: 44px;
+  font-size: 1rem;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding-inline: 8px;
+}
+.orsay-period-controls button { min-width: 44px; }
+.table-scroll { overflow-x: auto; }
+.orsay-table { min-width: 610px; font-size: .9rem; }
+.orsay-table th, .orsay-table td { padding-block: 7px; }
+.orsay-chart-rows li { grid-template-columns: minmax(96px, auto) minmax(18px, 1fr) auto; min-height: 28px; }
+.orsay-map { gap: 6px; }
+.orsay-map li + li::before { width: 6px; }
+.orsay-links a { display: inline-flex; align-items: center; min-height: 44px; }
