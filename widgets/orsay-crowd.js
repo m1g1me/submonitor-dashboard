@@ -1,6 +1,7 @@
-function createOrsayCrowdView(panel) {
+function createOrsayCrowdView(panel, loadCrowd = () => window.dashboard.orsayCrowd()) {
   const status = panel.querySelector('.orsay-status');
   const table = panel.querySelector('.orsay-table');
+  const tableContainer = panel.querySelector('.table-scroll') ?? table;
   const mode = panel.querySelector('#orsay-prediction-mode');
   const chartMode = panel.querySelector('#orsay-chart-mode');
   const alternativeChart = panel.querySelector('#orsay-alternative-chart');
@@ -111,17 +112,19 @@ function createOrsayCrowdView(panel) {
   function renderHeatmap(index) {
     const independent = mode.value === 'local';
     backtestNote.hidden = !independent;
-    snapshotNote.hidden = !independent;
     backtestNote.textContent = backtest?.scored
       ? '過去データでの平均誤差：' + backtest.meanAbsoluteError.toFixed(1)
         + '分（検証 ' + backtest.scored + ' / 実測 ' + backtest.observed + ' 枠）'
       : '過去データでの検証は、実測が集まり次第表示します。';
-    snapshotNote.textContent = snapshots
-      ? '保存済み ' + snapshots.days + '日分' + (snapshots.scored
-        ? ' · 保存時の予測を比較（' + snapshots.scored + '枠）：独自 ' + snapshots.localError.toFixed(1)
-          + '分 ／ 配信元 ' + snapshots.providerError.toFixed(1) + '分の平均誤差'
-        : ' · 予測に対応する実測を待っています。')
-      : (snapshots === null ? '予測履歴を保存できませんでした。' : '');
+    if (snapshotNote) {
+      snapshotNote.hidden = !independent;
+      snapshotNote.textContent = snapshots
+        ? '保存済み ' + snapshots.days + '日分' + (snapshots.scored
+          ? ' · 保存時の予測を比較（' + snapshots.scored + '枠）：独自 ' + snapshots.localError.toFixed(1)
+            + '分 ／ 配信元 ' + snapshots.providerError.toFixed(1) + '分の平均誤差'
+          : ' · 予測に対応する実測を待っています。')
+        : (snapshots === null ? '予測履歴を保存できませんでした。' : '');
+    }
     const body = table.tBodies[0];
     body.replaceChildren();
     const state = schedule[index];
@@ -131,7 +134,7 @@ function createOrsayCrowdView(panel) {
       button.disabled = !state || (direction < 0 && index === 0) || (direction > 0 && index + 7 >= schedule.length);
     }
     const heatmap = chartMode.value === 'heatmap';
-    table.hidden = !heatmap;
+    tableContainer.hidden = !heatmap;
     alternativeChart.hidden = heatmap;
     if (!heatmap && state) renderAlternative(schedule.slice(index, index + 7), independent);
     if (!state) {
@@ -206,7 +209,7 @@ function createOrsayCrowdView(panel) {
     if (pending) return;
     pending = true;
     try {
-      const data = await window.dashboard.orsayCrowd();
+      const data = await loadCrowd();
       schedule = data.schedule;
       backtest = data.backtest;
       snapshots = data.snapshots;
